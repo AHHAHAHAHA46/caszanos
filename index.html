@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СASZANOS Partners</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #fff5f7;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --accent: #ff80ab;
+            --text: #4a343a;
+            --grad: linear-gradient(90deg, #ff80ab, #ff4081, #ba68c8);
+        }
+
+        body.dark-mode {
+            --bg: #1a0f13;
+            --card-bg: rgba(45, 27, 34, 0.9);
+            --accent: #ff4081;
+            --text: #ffebee;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            overflow-x: hidden;
+            transition: 0.5s;
+            perspective: 1500px;
+        }
+
+        .sakura {
+            position: fixed; top: -10%; user-select: none; z-index: 1;
+            pointer-events: none; animation: fall linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        .container { max-width: 1000px; margin: 0 auto; position: relative; z-index: 2; }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 50px; background: var(--card-bg);
+            padding: 12px 25px; border-radius: 50px;
+            backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        h1 {
+            text-align: center; font-size: 3em; margin-bottom: 50px;
+            background: var(--grad); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; font-weight: 900;
+        }
+
+        .grid { display: flex; flex-direction: column; gap: 40px; }
+
+        .card-wrapper {
+            opacity: 0;
+            animation: slideUp 0.8s ease forwards;
+            transform-style: preserve-3d;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 35px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.15s ease-out, box-shadow 0.3s;
+            backdrop-filter: blur(20px);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            backface-visibility: hidden;
+        }
+        .card:hover { border: 1px solid var(--accent); box-shadow: 0 30px 60px rgba(255, 128, 171, 0.3); }
+
+        .card-media { flex: 1.2; display: flex; align-items: center; justify-content: center; padding: 20px; transform: translateZ(50px); }
+        .card-media img { max-width: 95%; height: auto; border-radius: 20px; }
+
+        .card-info { flex: 1; padding: 40px; display: flex; flex-direction: column; justify-content: center; transform: translateZ(80px); }
+        .project-name { font-size: 28px; font-weight: 800; margin-bottom: 15px; }
+
+        /* ОБЩИЙ СТИЛЬ ДЛЯ КНОПОК ПРИ НАЖАТИИ */
+        .btn, .promo {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            position: relative;
+            z-index: 100; /* Чтобы кнопки всегда были кликабельны */
+        }
+        .btn:active, .promo:active {
+            transform: scale(0.95); /* Эффект проседания */
+            filter: brightness(0.9);
+        }
+
+        /* КНОПКА ИГРАТЬ */
+        .btn {
+            display: block;
+            background: var(--grad);
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            padding: 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.2);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 64, 129, 0.4);
+        }
+
+        /* КНОПКА ПРОМОКОД */
+        .promo {
+            margin-top: 15px;
+            text-align: center;
+            padding: 12px;
+            border-radius: 18px;
+            border: 2px dashed var(--accent);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            background: rgba(255,255,255,0.1);
+        }
+        .promo:hover {
+            background: var(--accent);
+            color: white;
+            border-style: solid;
+        }
+
+        /* УВЕДОМЛЕНИЕ СВЕРХУ */
+        .toast-top {
+            position: fixed; top: 20px; left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--grad); color: white;
+            padding: 14px 35px; border-radius: 50px;
+            z-index: 10000; font-weight: bold;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            transition: 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .toast-top.show { transform: translateX(-50%) translateY(0); }
+
+        footer { margin-top: 60px; padding: 40px; text-align: center; background: var(--card-bg); border-radius: 40px; }
+        
+        /* КНОПКИ СОЦСЕТЕЙ */
+        .social-btn {
+            background: var(--grad); color: white; text-decoration: none;
+            padding: 12px 30px; border-radius: 50px; font-weight: bold;
+            display: inline-block; margin: 10px; transition: 0.3s;
+        }
+        .social-btn i { margin-right: 10px; }
+        .social-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 64, 129, 0.3); }
+
+        @media (max-width: 850px) { .card { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div><span style="color:#4caf50">●</span> ОНЛАЙН: <span id="online">151</span></div>
+        <button onclick="document.body.classList.toggle('dark-mode')" style="background:none; border:1px solid var(--accent); color:var(--text); padding:8px 15px; border-radius:20px; cursor:pointer;">ТЕМА</button>
+    </div>
+
+    <h1>Наши Проекты</h1>
+
+    <div class="grid">
+        <div class="card-wrapper">
+            <div class="card" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <div class="card-media"><img src="lexus.gif" alt="Lexus"></div>
+                <div class="card-info">
+                    <div class="project-name">Lexus Casino</div>
+                    <ul style="list-style:none; padding:0; margin-bottom:20px;">
+                        <li>🌸 Бонус 250% + 500 FS</li>
+                        <li>🌸 Выплаты за 5 минут</li>
+                    </ul>
+                    <a href="https://ignited-lavapass.com/scdd2fd8d" class="btn">Играть</a>
+                    <div class="promo" onclick="copy('CASZANOS', event)">
+                        ПРОМОКОД: CASZANOS <i class="fa-regular fa-copy" style="margin-left:8px"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-wrapper">
+            <div class="card" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <div class="card-media"><img src="kometa.png" alt="Kometa"></div>
+                <div class="card-info">
+                    <div class="project-name">Kometa Casino</div>
+                    <ul style="list-style:none; padding:0; margin-bottom:20px;">
+                        <li>🌸 Еженедельный кэшбэк</li>
+                        <li>🌸 Быстрый вывод</li>
+                    </ul>
+                    <a href="https://ignited-lavapass.com/scdd2fd8d" class="btn">Играть</a>
+                    <div class="promo" onclick="copy('CASZANOS', event)">
+                        ПРОМОКОД: CASZANOS <i class="fa-regular fa-copy" style="margin-left:8px"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div style="font-weight:900; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:26px; margin-bottom:20px;">CASZANOS SOCIAL</div>
+        <div class="social-links">
+            <a href="https://t.me/mellstroybonus" class="social-btn"><i class="fab fa-telegram-plane"></i> Telegram</a>
+            <a href="https://www.youtube.com/watch?v=PN18etV4zSs" class="social-btn"><i class="fab fa-youtube"></i> YouTube</a>
+        </div>
+    </footer>
+</div>
+
+<script>
+    function tilt(e, card) {
+        const rect = card.getBoundingClientRect();
+        const rotateX = ((rect.height/2 - (e.clientY - rect.top)) / rect.height) * 8;
+        const rotateY = (((e.clientX - rect.left) - rect.width/2) / rect.width) * 8;
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+    }
+
+    function resetTilt(card) {
+        card.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+    }
+
+    function copy(text, event) {
+        event.stopPropagation();
+        navigator.clipboard.writeText(text);
+
+        const toast = document.createElement('div');
+        toast.className = 'toast-top';
+        toast.innerHTML = '<i class="fa-solid fa-check-circle"></i> Скопировано: <b>' + text + '</b>';
+        document.body.appendChild(toast);
+
+        setTimeout(() => toast.classList.add('show'), 10);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 400);
+        }, 2200);
+    }
+
+    function createSakura() {
+        const leaf = document.createElement('div');
+        leaf.classList.add('sakura'); leaf.innerHTML = '🌸';
+        leaf.style.left = Math.random() * 100 + "vw";
+        leaf.style.fontSize = Math.random() * 10 + 12 + "px";
+        leaf.style.animationDuration = Math.random() * 4 + 5 + "s";
+        leaf.style.opacity = Math.random() * 0.4 + 0.2;
+        document.body.appendChild(leaf);
+        setTimeout(() => leaf.remove(), 7000);
+    }
+    setInterval(createSakura, 600);
+    
+    setInterval(() => { 
+        document.getElementById('online').innerText = 150 + Math.floor(Math.random() * 10); 
+    }, 4000);
+</script>
+
+</body>
+</html>
